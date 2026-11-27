@@ -40,7 +40,7 @@ export default function RosterModal({ onClose, onDone }) {
           }}
           rows={8}
           placeholder={'4 최지우\n5 정하은\n6 강시우'}
-          className="field resize-y font-mono text-sm"
+          className="field resize-y text-sm"
         />
 
         {(students.length > 0 || errors.length > 0) && (

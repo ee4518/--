@@ -36,7 +36,7 @@ export default function PraiseForm({ entry, placeholder, onSubmit, onCancel }) {
                 aria-pressed={selected}
                 // 한 번 더 누르면 선택이 풀린다.
                 onClick={() => setStickerId(selected ? null : sticker.id)}
-                className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border-2 px-0.5 py-2 text-[11px] font-bold transition ${
+                className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border-2 px-0.5 py-2 text-xs font-bold transition ${
                   selected
                     ? 'border-[#f2a24d] bg-white shadow-md'
                     : 'border-transparent hover:bg-white/60'

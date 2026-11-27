@@ -1,9 +1,18 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'KotraHope';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2110@1.0/KOTRAHOPE.woff2')
+    format('woff2');
+  font-weight: normal;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui,
+  /* KotraHope를 불러오지 못하면 Noto Sans KR, 기기 글꼴 순으로 보여준다. */
+  --font-sans: 'KotraHope', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui,
     sans-serif;
-  --font-display: 'Jua', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-display: 'KotraHope', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
 
   --color-cream: #fffdf7;
   --color-binder: #f3e8d8;
@@ -15,6 +24,8 @@
   body {
     @apply min-h-screen text-cocoa antialiased;
     word-break: keep-all;
+    /* 굵은 글꼴이 없는 KotraHope를 억지로 굵게 그리면 작은 글씨가 뭉개진다. */
+    font-synthesis-weight: none;
     /* 웜 크림색 모눈종이 */
     background-color: var(--color-cream);
     background-image:
@@ -27,7 +38,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400; /* Jua는 한 가지 굵기만 있다 */
+    font-weight: 400; /* KotraHope는 한 가지 굵기만 있다 */
   }
 
   button {
