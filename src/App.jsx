@@ -1,0 +1,79 @@
+import { useState } from 'react';
+import { isTeacherLoggedIn, endTeacherSession, startTeacherSession } from './auth/session.js';
+import TeacherLoginModal from './components/TeacherLoginModal.jsx';
+import { loadData } from './data/store.js';
+import { navigate, paths, useRoute } from './lib/router.js';
+import DataError from './pages/DataError.jsx';
+import Landing from './pages/Landing.jsx';
+import StudentDiary from './pages/StudentDiary.jsx';
+import TeacherDiary from './pages/TeacherDiary.jsx';
+import TeacherHome from './pages/TeacherHome.jsx';
+
+/** 최초 실행 시 샘플 데이터를 만들고, 저장소를 읽을 수 있는지 확인한다. */
+function checkStorage() {
+  try {
+    loadData();
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+}
+
+export default function App() {
+  const [storageReady] = useState(checkStorage);
+  const [loggedIn, setLoggedIn] = useState(() => storageReady && isTeacherLoggedIn());
+  const [loginRequested, setLoginRequested] = useState(false);
+  const route = useRoute();
+
+  if (!storageReady) return <DataError />;
+
+  if (route.name === 'student') {
+    return <StudentDiary key={route.accessToken} accessToken={route.accessToken} />;
+  }
+
+  const isTeacherRoute = route.name === 'teacherHome' || route.name === 'teacherDiary';
+
+  const openTeacherMode = () => {
+    if (loggedIn) navigate(paths.teacherHome);
+    else setLoginRequested(true);
+  };
+
+  const handleLoginSuccess = () => {
+    startTeacherSession();
+    setLoggedIn(true);
+    setLoginRequested(false);
+    if (!isTeacherRoute) navigate(paths.teacherHome);
+  };
+
+  const handleLoginCancel = () => {
+    setLoginRequested(false);
+    if (isTeacherRoute) navigate(paths.landing, { replace: true });
+  };
+
+  const handleLogout = () => {
+    endTeacherSession();
+    setLoggedIn(false);
+    navigate(paths.landing, { replace: true });
+  };
+
+  if (isTeacherRoute && loggedIn) {
+    return route.name === 'teacherDiary' ? (
+      <TeacherDiary studentId={route.studentId} onLogout={handleLogout} />
+    ) : (
+      <TeacherHome onLogout={handleLogout} />
+    );
+  }
+
+  // 로그인하지 않고 교사 주소로 들어오면 랜딩 위에 인증 창을 띄운다.
+  const showModal = isTeacherRoute || (route.name === 'landing' && loginRequested);
+
+  return (
+    <>
+      <Landing onTeacherMode={openTeacherMode} />
+      {showModal && (
+        <TeacherLoginModal onSuccess={handleLoginSuccess} onCancel={handleLoginCancel} />
+      )}
+    </>
+  );
+}

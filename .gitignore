@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+.claude/settings.local.json
+
+# 교사 백업 파일에는 실제 학생 정보가 담길 수 있으므로 올리지 않는다
+*backup*.json
