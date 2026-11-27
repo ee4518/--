@@ -8,11 +8,14 @@ import { useEffect, useState } from 'react';
 
 const CHANGE_EVENT = 'praise:navigate';
 
+// 앱이 놓인 경로. 내 PC에서는 `/`, GitHub Pages에서는 `/저장소이름/`이다.
+const ROOT = window.location.pathname;
+
 export const paths = {
-  landing: '/',
-  teacherHome: '/?view=teacher',
-  teacherSettings: '/?view=teacher&page=settings',
-  teacherDiary: (studentId) => `/?view=teacher&diary=${encodeURIComponent(studentId)}`,
+  landing: ROOT,
+  teacherHome: `${ROOT}?view=teacher`,
+  teacherSettings: `${ROOT}?view=teacher&page=settings`,
+  teacherDiary: (studentId) => `${ROOT}?view=teacher&diary=${encodeURIComponent(studentId)}`,
 };
 
 function parseRoute(search) {

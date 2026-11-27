@@ -2,7 +2,13 @@
 
 담임교사와 학생이 1:1로 칭찬을 주고받는 웹 다이어리입니다. 요구사항은 [PRD.md](PRD.md)에 있습니다.
 
-## 실행
+## 접속 주소
+
+https://ee4518.github.io/--/
+
+`main`에 푸시하면 GitHub Actions([deploy.yml](.github/workflows/deploy.yml))가 빌드해 배포합니다. 저장소의 **Settings → Pages → Source**가 **GitHub Actions**여야 합니다.
+
+## 내 PC에서 실행
 
 ```powershell
 npm.cmd install
