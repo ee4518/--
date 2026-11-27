@@ -2,55 +2,63 @@ import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { getSticker } from '../lib/stickers.js';
 
-const ACTION =
-  'inline-flex items-center gap-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100';
-
 /** 저장된 칭찬. `onEdit`/`onDelete`가 없으면 읽기 전용이다. */
 export default function PraiseCard({ entry, onEdit, onDelete }) {
   const [confirming, setConfirming] = useState(false);
-  const { emoji, label, className } = getSticker(entry.stickerId);
+  const { emoji, label, color } = getSticker(entry.stickerId);
 
   return (
-    <article className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
+    <article className="space-y-3">
+      <div className="flex flex-col items-center gap-1">
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold ${className}`}
+          className="sticker size-20 -rotate-6 text-4xl"
+          style={{ backgroundColor: color }}
+          aria-hidden="true"
         >
-          <span aria-hidden="true">{emoji}</span>
-          {label}
+          {emoji}
         </span>
-        <time dateTime={entry.date} className="text-xs text-stone-500">
+        <strong className="rounded-full bg-white px-3 py-0.5 font-display font-normal shadow-sm">
+          {label}
+        </strong>
+      </div>
+
+      <div className="rounded-2xl bg-white/75 p-4">
+        <p className="leading-8 break-words whitespace-pre-wrap">{entry.content}</p>
+        <time dateTime={entry.date} className="mt-2 block text-right text-xs text-stone-600">
           {entry.date}
         </time>
       </div>
-      <p className="leading-relaxed break-words whitespace-pre-wrap">{entry.content}</p>
 
       {(onEdit || onDelete) &&
         (confirming && onDelete ? (
-          <div role="group" className="flex flex-wrap items-center justify-end gap-2 pt-2">
-            <span className="text-sm text-red-700">이 칭찬을 지울까요?</span>
-            <button type="button" className={ACTION} onClick={() => setConfirming(false)}>
-              취소
-            </button>
+          <div role="group" className="flex flex-wrap items-center justify-end gap-2">
+            <span className="text-sm font-bold text-red-700">이 칭찬을 지울까요?</span>
             <button
               type="button"
-              onClick={onDelete}
-              className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-red-700"
+              className="btn btn-secondary btn-small"
+              onClick={() => setConfirming(false)}
             >
+              취소
+            </button>
+            <button type="button" onClick={onDelete} className="btn btn-danger btn-small">
               지우기
             </button>
           </div>
         ) : (
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2">
             {onEdit && (
-              <button type="button" className={ACTION} onClick={onEdit}>
-                <Pencil className="size-4" aria-hidden="true" />
+              <button type="button" className="btn btn-secondary btn-small" onClick={onEdit}>
+                <Pencil className="size-3.5" aria-hidden="true" />
                 수정
               </button>
             )}
             {onDelete && (
-              <button type="button" className={ACTION} onClick={() => setConfirming(true)}>
-                <Trash2 className="size-4" aria-hidden="true" />
+              <button
+                type="button"
+                className="btn btn-secondary btn-small"
+                onClick={() => setConfirming(true)}
+              >
+                <Trash2 className="size-3.5" aria-hidden="true" />
                 삭제
               </button>
             )}

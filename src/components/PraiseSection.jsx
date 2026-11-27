@@ -69,13 +69,9 @@ export default function PraiseSection({
     );
   } else if (editable && role === 'teacher' && isPast && !composingPast) {
     body = (
-      <div className="space-y-3">
-        <p className="text-sm text-stone-500">{emptyMessage({ role, authorRole, date, today })}</p>
-        <button
-          type="button"
-          onClick={() => setComposingPast(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600"
-        >
+      <div className="flex flex-col items-center gap-3 py-6">
+        <p className="text-sm text-stone-600">{emptyMessage({ role, authorRole, date, today })}</p>
+        <button type="button" onClick={() => setComposingPast(true)} className="btn btn-primary">
           <PenLine className="size-4" aria-hidden="true" />
           칭찬 소급 작성하기
         </button>
@@ -92,7 +88,7 @@ export default function PraiseSection({
     );
   } else {
     body = (
-      <p className="py-3 text-sm text-stone-500">
+      <p className="py-8 text-center text-sm text-stone-600">
         {emptyMessage({ role, authorRole, date, today })}
       </p>
     );

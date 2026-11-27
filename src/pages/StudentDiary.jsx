@@ -9,10 +9,10 @@ export default function StudentDiary({ accessToken }) {
   if (!student) return <InvalidLink />;
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
-      <header>
-        <p className="text-sm text-stone-600">나의 비밀 칭찬 다이어리</p>
-        <h1 className="text-2xl font-bold">
+    <main className="mx-auto max-w-5xl space-y-5 p-4 sm:p-8">
+      <header className="text-center">
+        <p className="text-sm text-stone-600">📒 나의 비밀 칭찬 다이어리</p>
+        <h1 className="text-2xl sm:text-3xl">
           {getClassName()} {student.number}번 {student.name}
         </h1>
       </header>

@@ -1,19 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { Lock, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Lock } from 'lucide-react';
 import { verifyTeacherPin } from '../data/store.js';
+import Modal from './Modal.jsx';
 
 export default function TeacherLoginModal({ onSuccess, onCancel }) {
-  const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
-
-  // 네이티브 <dialog>가 포커스 가두기와 Esc 닫기를 처리한다.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog.open) dialog.showModal();
-    inputRef.current.focus();
-  }, []);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -27,37 +20,15 @@ export default function TeacherLoginModal({ onSuccess, onCancel }) {
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="teacher-login-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onCancel();
-      }}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-6 text-stone-800 shadow-xl backdrop:bg-stone-900/50"
-    >
-      <div className="flex items-center justify-between">
-        <h2 id="teacher-login-title" className="flex items-center gap-2 text-lg font-bold">
-          <Lock className="size-5 text-amber-600" aria-hidden="true" />
-          선생님 확인
-        </h2>
-        <button
-          type="button"
-          onClick={onCancel}
-          aria-label="닫기"
-          className="rounded-lg p-1 text-stone-500 hover:bg-stone-100"
-        >
-          <X className="size-5" aria-hidden="true" />
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+    <Modal title="선생님 확인" Icon={Lock} onClose={onCancel}>
+      <form onSubmit={handleSubmit} className="space-y-3">
         <label className="block text-sm font-medium" htmlFor="teacher-pin">
           비밀번호
         </label>
         <input
           ref={inputRef}
           id="teacher-pin"
+          data-autofocus
           type="password"
           autoComplete="off"
           value={pin}
@@ -66,21 +37,17 @@ export default function TeacherLoginModal({ onSuccess, onCancel }) {
             setError('');
           }}
           aria-invalid={Boolean(error)}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-lg tracking-widest focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
+          className="field text-lg tracking-widest"
         />
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-700">
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={!pin}
-          className="w-full rounded-lg bg-amber-500 py-2.5 font-bold text-white hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-stone-300"
-        >
+        <button type="submit" disabled={!pin} className="btn btn-primary w-full py-2.5 text-base">
           들어가기
         </button>
       </form>
-    </dialog>
+    </Modal>
   );
 }

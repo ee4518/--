@@ -1,23 +1,14 @@
-import { ArrowLeft } from 'lucide-react';
+import BackButton from '../components/BackButton.jsx';
 import DiaryView from '../components/DiaryView.jsx';
 import TeacherHeader from '../components/TeacherHeader.jsx';
 import { findStudentById, getClassName } from '../data/store.js';
-import { navigate, paths } from '../lib/router.js';
 
 export default function TeacherDiary({ studentId, onLogout }) {
   const student = findStudentById(studentId);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
-      <button
-        type="button"
-        onClick={() => navigate(paths.teacherHome)}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800 hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        학생 목록으로
-      </button>
-
+    <main className="mx-auto max-w-5xl space-y-5 p-4 sm:p-8">
+      <BackButton />
       <TeacherHeader
         title={
           student
@@ -26,7 +17,6 @@ export default function TeacherDiary({ studentId, onLogout }) {
         }
         onLogout={onLogout}
       />
-
       {student && <DiaryView key={student.id} studentId={student.id} role="teacher" />}
     </main>
   );

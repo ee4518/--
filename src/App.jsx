@@ -8,6 +8,7 @@ import Landing from './pages/Landing.jsx';
 import StudentDiary from './pages/StudentDiary.jsx';
 import TeacherDiary from './pages/TeacherDiary.jsx';
 import TeacherHome from './pages/TeacherHome.jsx';
+import TeacherSettings from './pages/TeacherSettings.jsx';
 
 /** 최초 실행 시 샘플 데이터를 만들고, 저장소를 읽을 수 있는지 확인한다. */
 function checkStorage() {
@@ -36,7 +37,7 @@ export default function App() {
     return <StudentDiary key={route.accessToken} accessToken={route.accessToken} />;
   }
 
-  const isTeacherRoute = route.name === 'teacherHome' || route.name === 'teacherDiary';
+  const isTeacherRoute = route.name.startsWith('teacher');
 
   const openTeacherMode = () => {
     if (loggedIn) navigate(paths.teacherHome);
@@ -62,11 +63,11 @@ export default function App() {
   };
 
   if (isTeacherRoute && loggedIn) {
-    return route.name === 'teacherDiary' ? (
-      <TeacherDiary studentId={route.studentId} onLogout={handleLogout} />
-    ) : (
-      <TeacherHome onLogout={handleLogout} />
-    );
+    if (route.name === 'teacherDiary') {
+      return <TeacherDiary studentId={route.studentId} onLogout={handleLogout} />;
+    }
+    if (route.name === 'teacherSettings') return <TeacherSettings onLogout={handleLogout} />;
+    return <TeacherHome onLogout={handleLogout} />;
   }
 
   // 로그인하지 않고 교사 주소로 들어오면 랜딩 위에 인증 창을 띄운다.

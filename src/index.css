@@ -1,14 +1,157 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-sans: 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui,
+    sans-serif;
+  --font-display: 'Jua', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+  --color-cream: #fffdf7;
+  --color-binder: #f3e8d8;
+  --color-stitch: #c3a57c;
+  --color-cocoa: #4a3423;
 }
 
-body {
-  @apply min-h-screen bg-amber-50 text-stone-800 antialiased;
-  word-break: keep-all;
+@layer base {
+  body {
+    @apply min-h-screen text-cocoa antialiased;
+    word-break: keep-all;
+    /* 웜 크림색 모눈종이 */
+    background-color: var(--color-cream);
+    background-image:
+      linear-gradient(rgb(195 165 124 / 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(195 165 124 / 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400; /* Jua는 한 가지 굵기만 있다 */
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
-button {
-  cursor: pointer;
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors;
+  }
+  .btn-primary {
+    @apply border-[#f2b266] bg-[#ffd699] text-cocoa hover:bg-[#ffc875] disabled:border-stone-200 disabled:bg-stone-200 disabled:text-stone-500;
+  }
+  .btn-secondary {
+    @apply border-[#e6d5bc] bg-white text-cocoa hover:bg-[#fbf3e6] disabled:bg-stone-100 disabled:text-stone-400;
+  }
+  .btn-danger {
+    @apply border-red-700 bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-small {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .field {
+    @apply w-full rounded-xl border-2 border-[#e6d5bc] bg-white px-3 py-2 focus:border-[#f2b266] focus:ring-2 focus:ring-[#ffe6c2] focus:outline-none;
+  }
+
+  .card {
+    @apply rounded-3xl border-2 border-binder bg-white/95 p-5 shadow-sm;
+  }
+
+  /* ─── 다이어리 바인더 ─── */
+  .binder {
+    @apply rounded-3xl bg-binder p-4 shadow-lg;
+    outline: 2px dashed var(--color-stitch);
+    outline-offset: -8px;
+  }
+
+  .diary-page {
+    @apply relative min-w-0 rounded-2xl px-4 pt-8 pb-5 shadow-sm sm:px-5;
+  }
+  .page-teacher {
+    background: linear-gradient(165deg, #fff8db 0%, #fff8db 35%, #ffe8ec 100%);
+  }
+  .page-student {
+    background: linear-gradient(165deg, #e6f7f5 0%, #e6f7f5 35%, #e8f4fd 100%);
+  }
+
+  /* 반투명 마스킹 테이프 */
+  .tape {
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 7rem;
+    height: 1.6rem;
+    background: repeating-linear-gradient(
+      45deg,
+      rgb(255 255 255 / 0.45) 0 6px,
+      transparent 6px 12px
+    );
+    box-shadow: 0 1px 2px rgb(74 52 35 / 0.12);
+    pointer-events: none;
+  }
+  .tape-pink {
+    background-color: rgb(255 163 181 / 0.55);
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  .tape-mint {
+    background-color: rgb(125 205 215 / 0.5);
+    transform: translateX(-50%) rotate(3deg);
+  }
+
+  /* 가운데 스프링: 모바일은 가로, 태블릿·PC는 세로 */
+  .spine {
+    position: relative;
+    display: flex;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+  .spine::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0.75rem auto;
+    border-top: 2px dashed var(--color-stitch);
+  }
+  .ring {
+    position: relative;
+    z-index: 1; /* 뒤에 그려지는 오른쪽 면보다 위에 걸치게 한다 */
+    width: 0.6rem;
+    height: 3.25rem;
+    margin-block: -0.4rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #9c8f80, #f6f2ec 45%, #8d8072);
+    box-shadow: 0 1px 3px rgb(74 52 35 / 0.35);
+  }
+  @media (width >= 48rem) {
+    .spine {
+      height: auto;
+      flex-direction: column;
+      padding-block: 1.25rem;
+    }
+    .spine::before {
+      inset: 0.75rem auto 0.75rem 50%;
+      border-top: 0;
+      border-left: 2px dashed var(--color-stitch);
+    }
+    .ring {
+      width: 3.25rem;
+      height: 0.6rem;
+      margin-block: 0;
+      margin-inline: -0.4rem;
+      background: linear-gradient(180deg, #9c8f80, #f6f2ec 45%, #8d8072);
+    }
+  }
+
+  /* 동그란 스티커 배지 */
+  .sticker {
+    @apply inline-flex shrink-0 items-center justify-center rounded-full border-4 border-white leading-none;
+    box-shadow: 0 2px 5px rgb(74 52 35 / 0.18);
+  }
 }

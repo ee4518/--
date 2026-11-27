@@ -26,7 +26,7 @@ export default function PraiseForm({ entry, placeholder, onSubmit, onCancel }) {
     <form onSubmit={handleSubmit} className="space-y-3">
       <fieldset>
         <legend className="mb-2 text-sm font-medium">칭찬 스티커</legend>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {STICKERS.map((sticker) => {
             const selected = sticker.id === stickerId;
             return (
@@ -36,22 +36,28 @@ export default function PraiseForm({ entry, placeholder, onSubmit, onCancel }) {
                 aria-pressed={selected}
                 // 한 번 더 누르면 선택이 풀린다.
                 onClick={() => setStickerId(selected ? null : sticker.id)}
-                className={`flex flex-col items-center gap-1 rounded-xl border-2 px-1 py-2 text-xs font-medium ${
+                className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border-2 px-0.5 py-2 text-[11px] font-bold transition ${
                   selected
-                    ? `border-amber-500 ${sticker.className}`
-                    : 'border-transparent bg-stone-50 hover:bg-stone-100'
+                    ? 'border-[#f2a24d] bg-white shadow-md'
+                    : 'border-transparent hover:bg-white/60'
                 }`}
               >
-                <span className="text-2xl" aria-hidden="true">
+                <span
+                  className={`sticker size-11 text-2xl transition-transform ${
+                    selected ? 'scale-110 -rotate-6' : ''
+                  }`}
+                  style={{ backgroundColor: sticker.color }}
+                  aria-hidden="true"
+                >
                   {sticker.emoji}
                 </span>
-                {sticker.label}
+                <span className="whitespace-nowrap">{sticker.label}</span>
               </button>
             );
           })}
         </div>
         {!stickerId && (
-          <p className="mt-2 text-xs text-stone-500">
+          <p className="mt-2 text-xs text-stone-600">
             고르지 않으면 {defaultSticker.emoji} {defaultSticker.label} 스티커가 붙어요.
           </p>
         )}
@@ -70,7 +76,7 @@ export default function PraiseForm({ entry, placeholder, onSubmit, onCancel }) {
           }}
           placeholder={placeholder}
           rows={4}
-          className="w-full resize-y rounded-lg border border-stone-300 px-3 py-2 leading-relaxed focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
+          className="field resize-y leading-relaxed"
         />
       </div>
 
@@ -82,19 +88,11 @@ export default function PraiseForm({ entry, placeholder, onSubmit, onCancel }) {
 
       <div className="flex justify-end gap-2">
         {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg border border-stone-300 px-4 py-2 text-sm hover:bg-stone-100"
-          >
+          <button type="button" onClick={onCancel} className="btn btn-secondary">
             취소
           </button>
         )}
-        <button
-          type="submit"
-          disabled={isBlank}
-          className="rounded-lg bg-amber-500 px-5 py-2 text-sm font-bold text-white hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-stone-300"
-        >
+        <button type="submit" disabled={isBlank} className="btn btn-primary">
           저장하기
         </button>
       </div>

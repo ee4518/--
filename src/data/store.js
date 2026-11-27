@@ -1,9 +1,15 @@
 // 데이터 접근은 모두 이 모듈을 거친다.
 // 나중에 Supabase/Firebase로 바꿀 때는 이 파일의 구현만 교체하면 된다.
+import { parseBackup } from '../lib/backup.js';
 import { toDateKey } from '../lib/date.js';
+import { createAccessToken, createEntryId, createStudentId } from '../lib/ids.js';
 import { canEditEntry } from '../lib/permissions.js';
+import { checkStudentFields, normalizeName } from '../lib/roster.js';
 import { DEFAULT_STICKER_ID, STICKERS } from '../lib/stickers.js';
 import { createSeedData } from './seed.js';
+
+export const MIN_PIN_LENGTH = 4;
+export const MAX_CLASS_NAME_LENGTH = 20;
 
 export const STORAGE_KEY = 'praise_diary_v1';
 const CHANGE_EVENT = 'praise:data-changed';
@@ -144,7 +150,7 @@ export function saveEntry({ role, studentId, date, entryId, stickerId, content }
   } else {
     if (existing) throw new Error('이 날짜에는 이미 칭찬이 있어요.');
     data.entries.push({
-      id: `ent_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      id: createEntryId(new Set(data.entries.map((entry) => entry.id))),
       studentId,
       date,
       authorRole: role,
@@ -161,4 +167,97 @@ export function deleteEntry({ role, studentId, date }) {
   const data = loadData();
   data.entries = data.entries.filter((entry) => !isSameSlot(entry, studentId, date, role));
   commit(data);
+}
+
+// ─── 아래는 교사 화면 전용 ───
+
+/** 학생 여러 명을 한 번에 등록한다. 하나라도 문제가 있으면 아무도 등록하지 않는다. */
+export function addStudents(list) {
+  const data = loadData();
+  const ids = new Set(data.students.map((student) => student.id));
+  const tokens = new Set(data.students.map((student) => student.accessToken));
+  const numbers = new Set(data.students.map((student) => student.number));
+  const createdAt = new Date().toISOString();
+
+  for (const item of list) {
+    const name = normalizeName(item.name);
+    const problem = checkStudentFields(item.number, name);
+    if (problem) throw new Error(problem);
+    if (numbers.has(item.number)) throw new Error(`${item.number}번은 이미 등록되어 있어요.`);
+    numbers.add(item.number);
+    data.students.push({
+      id: createStudentId(ids),
+      number: item.number,
+      name,
+      accessToken: createAccessToken(tokens),
+      createdAt,
+    });
+  }
+
+  commit(data);
+  return list.length;
+}
+
+/** 번호·이름만 바꾼다. 고유 링크와 기록은 그대로다. */
+export function updateStudent(studentId, { number, name }) {
+  const data = loadData();
+  const student = data.students.find((item) => item.id === studentId);
+  if (!student) throw new Error('학생 정보를 찾을 수 없어요.');
+
+  const nextName = normalizeName(name);
+  const problem = checkStudentFields(number, nextName);
+  if (problem) throw new Error(problem);
+  if (data.students.some((item) => item.id !== studentId && item.number === number)) {
+    throw new Error(`${number}번은 다른 학생이 쓰고 있어요.`);
+  }
+
+  Object.assign(student, { number, name: nextName });
+  commit(data);
+}
+
+/** 전출 학생 삭제. 그 학생의 칭찬 기록도 함께 지운다. */
+export function deleteStudent(studentId) {
+  const data = loadData();
+  data.students = data.students.filter((student) => student.id !== studentId);
+  data.entries = data.entries.filter((entry) => entry.studentId !== studentId);
+  commit(data);
+}
+
+export function countEntries(studentId) {
+  return loadData().entries.filter((entry) => entry.studentId === studentId).length;
+}
+
+export function updateClassName(className) {
+  const next = className.trim().replace(/\s+/g, ' ');
+  if (!next) throw new Error('학급명을 적어 주세요.');
+  if (next.length > MAX_CLASS_NAME_LENGTH) {
+    throw new Error(`학급명은 ${MAX_CLASS_NAME_LENGTH}자까지 적을 수 있어요.`);
+  }
+  const data = loadData();
+  data.teacherConfig.className = next;
+  commit(data);
+}
+
+export function changeTeacherPin(currentPin, nextPin) {
+  const data = loadData();
+  if (currentPin !== data.teacherConfig.pin) throw new Error('현재 비밀번호가 맞지 않아요.');
+  if (nextPin.length < MIN_PIN_LENGTH || /\s/.test(nextPin)) {
+    throw new Error(`새 비밀번호는 공백 없이 ${MIN_PIN_LENGTH}자 이상이어야 해요.`);
+  }
+  data.teacherConfig.pin = nextPin;
+  commit(data);
+}
+
+/** 백업 파일에 담을 JSON 문자열 */
+export function exportBackup() {
+  return JSON.stringify(loadData(), null, 2);
+}
+
+/** 현재 데이터를 백업 내용으로 통째로 바꾼다. */
+export function restoreBackup(text) {
+  commit(parseBackup(text));
+}
+
+export function resetToSampleData() {
+  commit(createSeedData());
 }

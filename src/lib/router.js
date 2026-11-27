@@ -3,6 +3,7 @@
 //   /?student={accessToken}        학생 다이어리
 //   /?view=teacher                 교사 홈
 //   /?view=teacher&diary={id}      교사가 보는 학생 다이어리
+//   /?view=teacher&page=settings   교사 설정
 import { useEffect, useState } from 'react';
 
 const CHANGE_EVENT = 'praise:navigate';
@@ -10,6 +11,7 @@ const CHANGE_EVENT = 'praise:navigate';
 export const paths = {
   landing: '/',
   teacherHome: '/?view=teacher',
+  teacherSettings: '/?view=teacher&page=settings',
   teacherDiary: (studentId) => `/?view=teacher&diary=${encodeURIComponent(studentId)}`,
 };
 
@@ -21,6 +23,7 @@ function parseRoute(search) {
     return { name: 'student', accessToken: params.get('student') };
   }
   if (params.get('view') === 'teacher') {
+    if (params.get('page') === 'settings') return { name: 'teacherSettings' };
     const studentId = params.get('diary');
     return studentId ? { name: 'teacherDiary', studentId } : { name: 'teacherHome' };
   }
