@@ -1,5 +1,5 @@
 import DiaryView from '../components/DiaryView.jsx';
-import { findStudentByToken, getClassName, listEntriesByStudent } from '../data/store.js';
+import { findStudentByToken, getClassName } from '../data/store.js';
 import InvalidLink from './InvalidLink.jsx';
 
 /** 학생 화면. 다른 학생 정보나 다른 화면으로 가는 내비게이션을 두지 않는다. */
@@ -16,7 +16,7 @@ export default function StudentDiary({ accessToken }) {
           {getClassName()} {student.number}번 {student.name}
         </h1>
       </header>
-      <DiaryView entries={listEntriesByStudent(student.id)} />
+      <DiaryView studentId={student.id} role="student" />
     </main>
   );
 }

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { isTeacherLoggedIn, endTeacherSession, startTeacherSession } from './auth/session.js';
 import TeacherLoginModal from './components/TeacherLoginModal.jsx';
-import { loadData } from './data/store.js';
+import { loadData, subscribe } from './data/store.js';
 import { navigate, paths, useRoute } from './lib/router.js';
 import DataError from './pages/DataError.jsx';
 import Landing from './pages/Landing.jsx';
@@ -25,6 +25,10 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(() => storageReady && isTeacherLoggedIn());
   const [loginRequested, setLoginRequested] = useState(false);
   const route = useRoute();
+  const [, refresh] = useReducer((version) => version + 1, 0);
+
+  // 저장·삭제(다른 탭 포함)가 일어나면 화면이 저장소를 다시 읽는다.
+  useEffect(() => subscribe(refresh), []);
 
   if (!storageReady) return <DataError />;
 

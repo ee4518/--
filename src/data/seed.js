@@ -11,7 +11,7 @@ const SAMPLE_STUDENTS = [
 const SAMPLE_ENTRIES = [
   ['stu_17000001', 1, 'teacher', 'kindness', '오늘 모둠 활동에서 친구 의견을 끝까지 잘 들어주는 모습이 정말 멋졌어!'],
   ['stu_17000001', 1, 'student', 'effort', '수학 익힘책 어려운 문제를 포기하지 않고 끝까지 풀어서 뿌듯하다.'],
-  ['stu_17000001', 0, 'teacher', 'caring', '급식 시간에 뒤에 선 친구를 챙겨 주는 마음이 참 따뜻했어.'],
+  ['stu_17000001', 0, 'teacher', 'kindness','급식 시간에 뒤에 선 친구를 챙겨 주는 마음이 참 따뜻했어.'],
   ['stu_17000001', 0, 'student', 'courage', '발표할 때 떨렸지만 손을 들고 내 생각을 말했다.'],
   ['stu_17000002', 1, 'teacher', 'creativity', '미술 시간에 낸 아이디어가 새로워서 선생님도 감탄했어.'],
   ['stu_17000002', 1, 'student', 'cooperation', '청소할 때 친구들과 역할을 나눠서 빨리 끝냈다.'],

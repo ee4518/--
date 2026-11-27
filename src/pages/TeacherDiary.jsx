@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import DiaryView from '../components/DiaryView.jsx';
 import TeacherHeader from '../components/TeacherHeader.jsx';
-import { findStudentById, getClassName, listEntriesByStudent } from '../data/store.js';
+import { findStudentById, getClassName } from '../data/store.js';
 import { navigate, paths } from '../lib/router.js';
 
 export default function TeacherDiary({ studentId, onLogout }) {
@@ -27,7 +27,7 @@ export default function TeacherDiary({ studentId, onLogout }) {
         onLogout={onLogout}
       />
 
-      {student && <DiaryView entries={listEntriesByStudent(student.id)} />}
+      {student && <DiaryView key={student.id} studentId={student.id} role="teacher" />}
     </main>
   );
 }
