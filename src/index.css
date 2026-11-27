@@ -1,18 +1,26 @@
 @import 'tailwindcss';
 
 @font-face {
-  font-family: 'KotraHope';
-  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2110@1.0/KOTRAHOPE.woff2')
+  font-family: 'Cafe24SuperMagic';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-2@1.0/Cafe24Supermagic-Regular-v1.0.woff2')
     format('woff2');
-  font-weight: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cafe24SuperMagic';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-2@1.0/Cafe24Supermagic-Bold-v1.0.woff2')
+    format('woff2');
+  font-weight: 700;
   font-display: swap;
 }
 
 @theme {
-  /* KotraHope를 불러오지 못하면 Noto Sans KR, 기기 글꼴 순으로 보여준다. */
-  --font-sans: 'KotraHope', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui,
-    sans-serif;
-  --font-display: 'KotraHope', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  /* Cafe24SuperMagic을 불러오지 못하면 Noto Sans KR, 기기 글꼴 순으로 보여준다. */
+  --font-sans: 'Cafe24SuperMagic', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic',
+    system-ui, sans-serif;
+  --font-display: 'Cafe24SuperMagic', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
 
   --color-cream: #fffdf7;
   --color-binder: #f3e8d8;
@@ -24,8 +32,6 @@
   body {
     @apply min-h-screen text-cocoa antialiased;
     word-break: keep-all;
-    /* 굵은 글꼴이 없는 KotraHope를 억지로 굵게 그리면 작은 글씨가 뭉개진다. */
-    font-synthesis-weight: none;
     /* 웜 크림색 모눈종이 */
     background-color: var(--color-cream);
     background-image:
@@ -38,7 +44,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400; /* KotraHope는 한 가지 굵기만 있다 */
+    font-weight: 700;
   }
 
   button {
