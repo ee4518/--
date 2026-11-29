@@ -35,3 +35,25 @@ export function formatKoreanDate(dateKey) {
   const date = parseDateKey(dateKey);
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAYS[date.getDay()]})`;
 }
+
+/** 그 주 월요일의 날짜 키 (주는 월요일~일요일) */
+export function startOfWeekKey(dateKey) {
+  const day = parseDateKey(dateKey).getDay();
+  return shiftDateKey(dateKey, -((day + 6) % 7));
+}
+
+/** 그 달 1일의 날짜 키 */
+export function startOfMonthKey(dateKey) {
+  return `${dateKey.slice(0, 8)}01`;
+}
+
+/** 그 달 마지막 날의 날짜 키 */
+export function endOfMonthKey(dateKey) {
+  const date = parseDateKey(dateKey);
+  return toDateKey(new Date(date.getFullYear(), date.getMonth() + 1, 0));
+}
+
+/** `2026-11-27` → `11월 27일 (금)` */
+export function formatShortDate(dateKey) {
+  return formatKoreanDate(dateKey).replace(/^\d+년 /, '');
+}

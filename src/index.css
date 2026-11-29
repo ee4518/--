@@ -320,3 +320,26 @@
     }
   }
 }
+
+/* ─── 인쇄: 기간별 모아 보기 ─── */
+@media print {
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .report-student {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    break-after: page;
+  }
+  .report-student:last-child {
+    break-after: auto;
+  }
+  .report-title {
+    margin-bottom: 1rem;
+  }
+}
+

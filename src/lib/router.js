@@ -4,6 +4,7 @@
 //   /?view=teacher                 교사 홈
 //   /?view=teacher&diary={id}      교사가 보는 학생 다이어리
 //   /?view=teacher&page=settings   교사 설정
+//   /?view=teacher&page=report     기간별 모아 보기
 import { useEffect, useState } from 'react';
 
 const CHANGE_EVENT = 'praise:navigate';
@@ -15,6 +16,7 @@ export const paths = {
   landing: ROOT,
   teacherHome: `${ROOT}?view=teacher`,
   teacherSettings: `${ROOT}?view=teacher&page=settings`,
+  teacherReport: `${ROOT}?view=teacher&page=report`,
   teacherDiary: (studentId) => `${ROOT}?view=teacher&diary=${encodeURIComponent(studentId)}`,
 };
 
@@ -27,6 +29,7 @@ function parseRoute(search) {
   }
   if (params.get('view') === 'teacher') {
     if (params.get('page') === 'settings') return { name: 'teacherSettings' };
+    if (params.get('page') === 'report') return { name: 'teacherReport' };
     const studentId = params.get('diary');
     return studentId ? { name: 'teacherDiary', studentId } : { name: 'teacherHome' };
   }

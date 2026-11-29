@@ -4,10 +4,11 @@ import { parseBackup } from '../lib/backup.js';
 import { toDateKey } from '../lib/date.js';
 import { createAccessToken, createEntryId, createStudentId } from '../lib/ids.js';
 import { canEditEntry } from '../lib/permissions.js';
+import { checkNewPin, isWeakPin } from '../lib/pin.js';
 import { checkStudentFields, normalizeName } from '../lib/roster.js';
 import { createSeedData } from './seed.js';
 
-export const MIN_PIN_LENGTH = 4;
+export { MIN_PIN_LENGTH } from '../lib/pin.js';
 export const MAX_CLASS_NAME_LENGTH = 20;
 
 export const STORAGE_KEY = 'praise_diary_v1';
@@ -72,6 +73,11 @@ export function verifyTeacherPin(pin) {
   return pin === loadData().teacherConfig.pin;
 }
 
+/** 저장된 비밀번호가 처음 값(1234)이거나 너무 짧아서 바꿔야 하는지 */
+export function isTeacherPinWeak() {
+  return isWeakPin(loadData().teacherConfig.pin);
+}
+
 export function getClassName() {
   return loadData().teacherConfig.className;
 }
@@ -93,6 +99,11 @@ export function findStudentByToken(accessToken) {
 
 export function listEntriesByDate(date) {
   return loadData().entries.filter((entry) => entry.date === date);
+}
+
+/** `start`~`end`(양 끝 포함) 사이의 모든 칭찬. 날짜 키는 문자열 비교가 곧 날짜 순서다. */
+export function listEntriesInRange(start, end) {
+  return loadData().entries.filter((entry) => entry.date >= start && entry.date <= end);
 }
 
 /** 한 학생의 특정 날짜에 해당 작성자가 쓴 칭찬(하루 1개) */
@@ -237,9 +248,9 @@ export function updateClassName(className) {
 export function changeTeacherPin(currentPin, nextPin) {
   const data = loadData();
   if (currentPin !== data.teacherConfig.pin) throw new Error('현재 비밀번호가 맞지 않아요.');
-  if (nextPin.length < MIN_PIN_LENGTH || /\s/.test(nextPin)) {
-    throw new Error(`새 비밀번호는 공백 없이 ${MIN_PIN_LENGTH}자 이상이어야 해요.`);
-  }
+  const problem = checkNewPin(nextPin);
+  if (problem) throw new Error(problem);
+  if (nextPin === currentPin) throw new Error('지금 비밀번호와 다른 비밀번호를 만들어 주세요.');
   data.teacherConfig.pin = nextPin;
   commit(data);
 }

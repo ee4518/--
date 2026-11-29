@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClipboardCopy, Settings, UserPlus } from 'lucide-react';
+import { CalendarRange, ClipboardCopy, Settings, UserPlus } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import Modal from '../components/Modal.jsx';
 import RosterModal from '../components/RosterModal.jsx';
@@ -68,6 +68,14 @@ export default function TeacherHome({ onLogout }) {
     <main className="mx-auto max-w-5xl p-4 pb-24 sm:p-8 sm:pb-24">
       <div className="inner-sheet space-y-5">
       <TeacherHeader title={`${getClassName()} 칭찬 다이어리`} onLogout={onLogout}>
+        <button
+          type="button"
+          onClick={() => navigate(paths.teacherReport)}
+          className="btn btn-secondary"
+        >
+          <CalendarRange className="size-4" aria-hidden="true" />
+          기간별 모아 보기
+        </button>
         <button
           type="button"
           onClick={() => navigate(paths.teacherSettings)}

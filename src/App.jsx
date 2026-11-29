@@ -1,13 +1,15 @@
 import { useEffect, useReducer, useState } from 'react';
 import { isTeacherLoggedIn, endTeacherSession, startTeacherSession } from './auth/session.js';
+import PinSetupModal from './components/PinSetupModal.jsx';
 import TeacherLoginModal from './components/TeacherLoginModal.jsx';
-import { loadData, subscribe } from './data/store.js';
+import { isTeacherPinWeak, loadData, subscribe } from './data/store.js';
 import { navigate, paths, useRoute } from './lib/router.js';
 import DataError from './pages/DataError.jsx';
 import Landing from './pages/Landing.jsx';
 import StudentDiary from './pages/StudentDiary.jsx';
 import TeacherDiary from './pages/TeacherDiary.jsx';
 import TeacherHome from './pages/TeacherHome.jsx';
+import TeacherReport from './pages/TeacherReport.jsx';
 import TeacherSettings from './pages/TeacherSettings.jsx';
 
 /** 최초 실행 시 샘플 데이터를 만들고, 저장소를 읽을 수 있는지 확인한다. */
@@ -23,8 +25,13 @@ function checkStorage() {
 
 export default function App() {
   const [storageReady] = useState(checkStorage);
-  const [loggedIn, setLoggedIn] = useState(() => storageReady && isTeacherLoggedIn());
+  const [loggedIn, setLoggedIn] = useState(
+    // 비밀번호가 쉬운 상태(처음 값 등)면 이전에 로그인했어도 다시 확인한다.
+    () => storageReady && isTeacherLoggedIn() && !isTeacherPinWeak(),
+  );
   const [loginRequested, setLoginRequested] = useState(false);
+  // 비밀번호를 새로 만드는 중이면, 방금 로그인에 쓴 비밀번호가 들어 있다.
+  const [pinSetup, setPinSetup] = useState(null);
   const route = useRoute();
   const [, refresh] = useReducer((version) => version + 1, 0);
 
@@ -44,15 +51,22 @@ export default function App() {
     else setLoginRequested(true);
   };
 
-  const handleLoginSuccess = () => {
+  const finishLogin = () => {
     startTeacherSession();
     setLoggedIn(true);
     setLoginRequested(false);
+    setPinSetup(null);
     if (!isTeacherRoute) navigate(paths.teacherHome);
+  };
+
+  const handleLoginSuccess = (pin) => {
+    if (isTeacherPinWeak()) setPinSetup(pin);
+    else finishLogin();
   };
 
   const handleLoginCancel = () => {
     setLoginRequested(false);
+    setPinSetup(null);
     if (isTeacherRoute) navigate(paths.landing, { replace: true });
   };
 
@@ -66,19 +80,28 @@ export default function App() {
     if (route.name === 'teacherDiary') {
       return <TeacherDiary studentId={route.studentId} onLogout={handleLogout} />;
     }
+    if (route.name === 'teacherReport') return <TeacherReport onLogout={handleLogout} />;
     if (route.name === 'teacherSettings') return <TeacherSettings onLogout={handleLogout} />;
     return <TeacherHome onLogout={handleLogout} />;
   }
 
   // 로그인하지 않고 교사 주소로 들어오면 랜딩 위에 인증 창을 띄운다.
-  const showModal = isTeacherRoute || (route.name === 'landing' && loginRequested);
+  const showModal =
+    isTeacherRoute || (route.name === 'landing' && loginRequested) || pinSetup !== null;
 
   return (
     <>
       <Landing onTeacherMode={openTeacherMode} modalOpen={showModal} />
-      {showModal && (
-        <TeacherLoginModal onSuccess={handleLoginSuccess} onCancel={handleLoginCancel} />
-      )}
+      {showModal &&
+        (pinSetup !== null ? (
+          <PinSetupModal
+            currentPin={pinSetup}
+            onDone={finishLogin}
+            onCancel={handleLoginCancel}
+          />
+        ) : (
+          <TeacherLoginModal onSuccess={handleLoginSuccess} onCancel={handleLoginCancel} />
+        ))}
     </>
   );
 }

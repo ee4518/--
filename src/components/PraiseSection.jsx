@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { PenLine } from 'lucide-react';
 import { deleteEntry, saveEntry } from '../data/store.js';
 import PraiseCard from './PraiseCard.jsx';
+import { SELF_PRAISE_SUGGESTIONS } from '../lib/suggestions.js';
 import PraiseForm from './PraiseForm.jsx';
+
+// 학생이 쓰는 셀프 칭찬 폼에만 추천 문장을 보여 준다.
+const SUGGESTIONS = { student: SELF_PRAISE_SUGGESTIONS };
 
 const PLACEHOLDERS = {
   teacher: '오늘 이 친구의 멋진 모습을 적어 주세요. 예) 친구를 도와주는 모습이 참 따뜻했어!',
@@ -55,6 +59,7 @@ export default function PraiseSection({
         key={entry.id}
         entry={entry}
         placeholder={PLACEHOLDERS[authorRole]}
+        suggestions={SUGGESTIONS[authorRole]}
         onSubmit={save}
         onCancel={() => setEditing(false)}
       />
@@ -82,6 +87,7 @@ export default function PraiseSection({
       <PraiseForm
         key="new"
         placeholder={PLACEHOLDERS[authorRole]}
+        suggestions={SUGGESTIONS[authorRole]}
         onSubmit={save}
         onCancel={isPast ? () => setComposingPast(false) : undefined}
       />
