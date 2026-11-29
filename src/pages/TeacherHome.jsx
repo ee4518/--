@@ -65,7 +65,8 @@ export default function TeacherHome({ onLogout }) {
   ];
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 p-4 pb-24 sm:p-8 sm:pb-24">
+    <main className="mx-auto max-w-5xl p-4 pb-24 sm:p-8 sm:pb-24">
+      <div className="inner-sheet space-y-5">
       <TeacherHeader title={`${getClassName()} 칭찬 다이어리`} onLogout={onLogout}>
         <button
           type="button"
@@ -223,6 +224,7 @@ export default function TeacherHome({ onLogout }) {
       )}
 
       <Toast message={toast} />
+      </div>
     </main>
   );
 }

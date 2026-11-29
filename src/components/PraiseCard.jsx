@@ -1,27 +1,12 @@
 import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { getSticker } from '../lib/stickers.js';
 
 /** 저장된 칭찬. `onEdit`/`onDelete`가 없으면 읽기 전용이다. */
 export default function PraiseCard({ entry, onEdit, onDelete }) {
   const [confirming, setConfirming] = useState(false);
-  const { emoji, label, color } = getSticker(entry.stickerId);
 
   return (
     <article className="space-y-3">
-      <div className="flex flex-col items-center gap-1">
-        <span
-          className="sticker size-20 -rotate-6 text-4xl"
-          style={{ backgroundColor: color }}
-          aria-hidden="true"
-        >
-          {emoji}
-        </span>
-        <strong className="rounded-full bg-white px-3 py-0.5 font-display font-normal shadow-sm">
-          {label}
-        </strong>
-      </div>
-
       <div className="rounded-2xl bg-white/75 p-4">
         <p className="leading-8 break-words whitespace-pre-wrap">{entry.content}</p>
         <time dateTime={entry.date} className="mt-2 block text-right text-xs text-stone-600">

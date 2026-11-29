@@ -75,7 +75,7 @@ export default function App() {
 
   return (
     <>
-      <Landing onTeacherMode={openTeacherMode} />
+      <Landing onTeacherMode={openTeacherMode} modalOpen={showModal} />
       {showModal && (
         <TeacherLoginModal onSuccess={handleLoginSuccess} onCancel={handleLoginCancel} />
       )}

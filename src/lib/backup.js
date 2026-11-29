@@ -62,7 +62,6 @@ export function parseBackup(text) {
       !isObject(entry) ||
       !isText(entry.id) ||
       !isText(entry.content) ||
-      !isText(entry.stickerId) ||
       !isDateKey(entry.date) ||
       !['teacher', 'student'].includes(entry.authorRole)
     ) {
@@ -80,7 +79,6 @@ export function parseBackup(text) {
       studentId: entry.studentId,
       date: entry.date,
       authorRole: entry.authorRole,
-      stickerId: entry.stickerId,
       content: entry.content,
       updatedAt: String(entry.updatedAt ?? ''),
     };

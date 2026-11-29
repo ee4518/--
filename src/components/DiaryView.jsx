@@ -26,7 +26,7 @@ const SIDES = [
 const RING_COUNT = 8;
 
 /**
- * 학생 한 명의 하루치 다이어리. 태블릿·PC는 좌우 양면, 모바일은 위아래로 펼친다.
+ * 학생 한 명의 하루치 다이어리. 펼친 책처럼 왼쪽은 선생님의 칭찬, 오른쪽은 나의 셀프 칭찬. 아주 좁은 화면만 위아래로 쌓는다.
  * @param {'teacher'|'student'} role 지금 보고 있는 사람
  */
 export default function DiaryView({ studentId, role }) {
@@ -36,8 +36,8 @@ export default function DiaryView({ studentId, role }) {
   return (
     <div className="space-y-5">
       <DateNavigator date={date} today={today} onChange={setDate} />
-      <div className="binder">
-        <div className="grid md:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)]">
+      <div className="binder book-in">
+        <div className="grid sm:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)]">
           {SIDES.map(({ authorRole, title, Icon, pageClassName, tapeClassName }, index) => (
             <div key={authorRole} className="contents">
               {index === 1 && (

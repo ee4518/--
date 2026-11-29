@@ -5,7 +5,6 @@ import { toDateKey } from '../lib/date.js';
 import { createAccessToken, createEntryId, createStudentId } from '../lib/ids.js';
 import { canEditEntry } from '../lib/permissions.js';
 import { checkStudentFields, normalizeName } from '../lib/roster.js';
-import { DEFAULT_STICKER_ID, STICKERS } from '../lib/stickers.js';
 import { createSeedData } from './seed.js';
 
 export const MIN_PIN_LENGTH = 4;
@@ -122,7 +121,7 @@ const isSameSlot = (entry, studentId, date, role) =>
  * 칭찬을 새로 쓰거나(`entryId` 없음) 고친다(`entryId` 있음).
  * 작성자는 항상 `role` 본인이다.
  */
-export function saveEntry({ role, studentId, date, entryId, stickerId, content }) {
+export function saveEntry({ role, studentId, date, entryId, content }) {
   assertCanEdit(role, date);
 
   const text = content.trim();
@@ -134,9 +133,6 @@ export function saveEntry({ role, studentId, date, entryId, stickerId, content }
   }
 
   const fields = {
-    stickerId: STICKERS.some((sticker) => sticker.id === stickerId)
-      ? stickerId
-      : DEFAULT_STICKER_ID,
     content: text,
     updatedAt: new Date().toISOString(),
   };

@@ -146,7 +146,7 @@
     background: linear-gradient(90deg, #9c8f80, #f6f2ec 45%, #8d8072);
     box-shadow: 0 1px 3px rgb(74 52 35 / 0.35);
   }
-  @media (width >= 48rem) {
+  @media (width >= 40rem) {
     .spine {
       height: auto;
       flex-direction: column;
@@ -170,5 +170,153 @@
   .sticker {
     @apply inline-flex shrink-0 items-center justify-center rounded-full border-4 border-white leading-none;
     box-shadow: 0 2px 5px rgb(74 52 35 / 0.18);
+  }
+
+  /* ─── 다이어리 표지 (랜딩) ─── */
+  .cover-scene {
+    perspective: 1800px;
+  }
+  .cover-book {
+    position: relative;
+    width: min(86vw, 21rem);
+    aspect-ratio: 3 / 4;
+    transition: transform 0.9s ease-in-out;
+  }
+  @media (width >= 40rem) {
+    .cover-book.is-open {
+      transform: translateX(50%);
+    }
+  }
+  /* 표지가 열린 뒤 보이는 속지 */
+  .cover-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1.5rem 1.5rem 2.75rem;
+    border-radius: 0.25rem 1rem 1rem 0.25rem;
+    background-color: #fffaf0;
+    background-image: repeating-linear-gradient(
+      transparent 0 1.9rem,
+      rgb(195 165 124 / 0.35) 1.9rem calc(1.9rem + 1px)
+    );
+    box-shadow: 0 10px 24px rgb(74 52 35 / 0.25);
+  }
+  .cover-flip {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s ease-in-out;
+  }
+  .cover-book.is-open .cover-flip {
+    transform: rotateY(-168deg);
+  }
+  .cover-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 0.25rem 1rem 1rem 0.25rem;
+  }
+  .cover-front {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem 1.5rem 2rem 2.75rem;
+    text-align: center;
+    color: #fff8ea;
+    background: linear-gradient(135deg, #b07a52 0%, #8f5e3d 100%);
+    box-shadow: 0 10px 24px rgb(74 52 35 / 0.35);
+  }
+  /* 왼쪽 책등과 스티치 */
+  .cover-front::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1.9rem;
+    border-radius: 0.25rem 0 0 0.25rem;
+    background: linear-gradient(90deg, #6f4529, #8a5836);
+    box-shadow: inset -2px 0 3px rgb(0 0 0 / 0.2);
+  }
+  .cover-front::after {
+    content: '';
+    position: absolute;
+    inset: 0.7rem 0.7rem 0.7rem 2.5rem;
+    border: 2px dashed rgb(255 241 214 / 0.45);
+    border-radius: 0.5rem;
+    pointer-events: none;
+  }
+  .cover-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(225deg, #b07a52 0%, #8f5e3d 100%);
+  }
+  .cover-label {
+    position: relative;
+    z-index: 1;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0.6rem;
+    background: #fff8ea;
+    color: var(--color-cocoa);
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
+  }
+
+  /* ─── 속지: 선생님 홈 (학생 목록) ─── */
+  .inner-sheet {
+    position: relative;
+    border-radius: 0.5rem 1.25rem 1.25rem 0.5rem;
+    padding: 1.25rem 1.25rem 1.5rem 2.75rem;
+    background-color: #fffaf0;
+    box-shadow:
+      0 10px 24px rgb(74 52 35 / 0.18),
+      inset 0 0 0 2px var(--color-binder);
+    animation: sheet-in 0.6s ease-out both;
+  }
+  /* 왼쪽 바인더 구멍 */
+  .inner-sheet::before {
+    content: '';
+    position: absolute;
+    inset: 1rem auto 1rem 0.9rem;
+    width: 0.9rem;
+    background: radial-gradient(circle, #d9c7a9 0 0.32rem, transparent 0.36rem) 0 0 / 100% 2.6rem
+      repeat-y;
+    pointer-events: none;
+  }
+  @media (width < 40rem) {
+    .inner-sheet {
+      padding-left: 2.1rem;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+  }
+
+  /* 학생 다이어리를 펼칠 때 */
+  .book-in {
+    animation: book-in 0.6s ease-out both;
+  }
+  @keyframes book-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-book,
+    .cover-flip {
+      transition: none;
+    }
+    .inner-sheet,
+    .book-in {
+      animation: none;
+    }
   }
 }
