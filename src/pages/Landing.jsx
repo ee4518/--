@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { GraduationCap } from 'lucide-react';
 import { getClassName } from '../data/store.js';
 
 const OPEN_MS = 900;
@@ -42,24 +41,13 @@ export default function Landing({ onTeacherMode, modalOpen }) {
           </div>
           <div className="cover-flip">
             <div className="cover-face cover-front">
-              <div className="cover-label space-y-1">
-                <p className="text-sm">우리 반</p>
-                <h1 className="text-2xl leading-snug">
-                  비밀 칭찬
-                  <br />
-                  다이어리
-                </h1>
-              </div>
-              <span className="relative z-10 text-5xl" aria-hidden="true">
-                📒
-              </span>
+              <h1 className="cover-title">럭키반 칭찬 일기</h1>
               <button
                 type="button"
                 onClick={() => setPhase('opening')}
                 disabled={isOpen}
-                className="btn btn-primary relative z-10 px-7 py-3 text-base"
+                className="btn cover-button px-6 py-2"
               >
-                <GraduationCap className="size-5" aria-hidden="true" />
                 선생님 모드
               </button>
             </div>
