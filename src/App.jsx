@@ -32,6 +32,8 @@ export default function App() {
   const [loginRequested, setLoginRequested] = useState(false);
   // 비밀번호를 새로 만드는 중이면, 방금 로그인에 쓴 비밀번호가 들어 있다.
   const [pinSetup, setPinSetup] = useState(null);
+  // 비밀번호가 맞아 표지를 넘기는 중
+  const [opening, setOpening] = useState(false);
   const route = useRoute();
   const [, refresh] = useReducer((version) => version + 1, 0);
 
@@ -46,16 +48,24 @@ export default function App() {
 
   const isTeacherRoute = route.name.startsWith('teacher');
 
+  // 표지의 [선생님 모드]는 로그인한 적이 있어도 항상 비밀번호부터 확인한다.
   const openTeacherMode = () => {
-    if (loggedIn) navigate(paths.teacherHome);
-    else setLoginRequested(true);
+    endTeacherSession();
+    setLoggedIn(false);
+    setLoginRequested(true);
   };
 
+  // 비밀번호 확인이 끝나면 표지를 먼저 넘긴다. 속지는 다 넘긴 뒤(`showInnerPages`)에 보여준다.
   const finishLogin = () => {
     startTeacherSession();
-    setLoggedIn(true);
     setLoginRequested(false);
     setPinSetup(null);
+    setOpening(true);
+  };
+
+  const showInnerPages = () => {
+    setOpening(false);
+    setLoggedIn(true);
     if (!isTeacherRoute) navigate(paths.teacherHome);
   };
 
@@ -87,11 +97,12 @@ export default function App() {
 
   // 로그인하지 않고 교사 주소로 들어오면 랜딩 위에 인증 창을 띄운다.
   const showModal =
-    isTeacherRoute || (route.name === 'landing' && loginRequested) || pinSetup !== null;
+    !opening &&
+    (isTeacherRoute || (route.name === 'landing' && loginRequested) || pinSetup !== null);
 
   return (
     <>
-      <Landing onTeacherMode={openTeacherMode} modalOpen={showModal} />
+      <Landing onTeacherMode={openTeacherMode} opening={opening} onOpened={showInnerPages} />
       {showModal &&
         (pinSetup !== null ? (
           <PinSetupModal

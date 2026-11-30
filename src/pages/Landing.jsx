@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { APP_TITLE } from '../lib/appInfo.js';
 import { PAGE_WIDTH, useBookScale } from '../lib/useBookScale.js';
 
@@ -8,29 +8,19 @@ const OPEN_MS = 1400;
 const COVER_WIDTH = 336;
 
 /**
- * 다이어리 표지. [선생님 모드]를 누르면 책장이 넘어가며 펼쳐지고, 이어서 로그인(또는 속지 화면)으로 넘어간다.
- * `modalOpen`은 열린 표지 위에 로그인 창이 떠 있는지를 알려 준다.
+ * 다이어리 표지. [선생님 모드]를 누르면 로그인 창이 뜨고(`onTeacherMode`), 비밀번호가 맞아
+ * `opening`이 되면 책장이 넘어가며 펼쳐진다. 다 펼쳐지면 `onOpened`를 부른다.
  */
-export default function Landing({ onTeacherMode, modalOpen }) {
-  // closed → opening(표지가 열리는 중) → open(열림)
-  const [phase, setPhase] = useState(modalOpen ? 'open' : 'closed');
+export default function Landing({ onTeacherMode, opening, onOpened }) {
   const bookScale = useBookScale();
 
   useEffect(() => {
-    if (phase !== 'opening') return undefined;
-    const timer = setTimeout(() => {
-      setPhase('open');
-      onTeacherMode();
-    }, OPEN_MS);
+    if (!opening) return undefined;
+    const timer = setTimeout(onOpened, OPEN_MS);
     return () => clearTimeout(timer);
-  }, [phase, onTeacherMode]);
+    // 넘기는 중에 화면이 다시 그려져도 시간을 처음부터 재지 않는다.
+  }, [opening]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 로그인 창을 닫으면 표지도 다시 덮는다.
-  useEffect(() => {
-    if (phase === 'open' && !modalOpen) setPhase('closed');
-  }, [phase, modalOpen]);
-
-  const isOpen = phase !== 'closed';
   // 펼친 한 페이지가 선생님 홈의 한 페이지와 같아지는 배율
   const openScale = bookScale ? (bookScale * PAGE_WIDTH) / COVER_WIDTH : 1;
 
@@ -38,7 +28,7 @@ export default function Landing({ onTeacherMode, modalOpen }) {
     <main className="flex min-h-screen flex-col items-center justify-center overflow-hidden p-6">
       <div className="cover-scene relative">
         <div
-          className={`cover-book ${isOpen ? 'is-open' : ''}`}
+          className={`cover-book ${opening ? 'is-open' : ''}`}
           style={{ '--open-scale': openScale }}
         >
           <div className="cover-inner sheet-paper binder-holes" aria-hidden="true">
@@ -51,8 +41,8 @@ export default function Landing({ onTeacherMode, modalOpen }) {
               <h1 className="cover-title">{APP_TITLE}</h1>
               <button
                 type="button"
-                onClick={() => setPhase('opening')}
-                disabled={isOpen}
+                onClick={onTeacherMode}
+                disabled={opening}
                 className="btn cover-button px-6 py-2"
               >
                 선생님 모드
@@ -65,7 +55,7 @@ export default function Landing({ onTeacherMode, modalOpen }) {
         </div>
         <p
           className={`absolute top-full left-1/2 mt-6 w-max max-w-[90vw] -translate-x-1/2 text-center text-sm text-stone-700 transition-opacity ${
-            isOpen ? 'opacity-0' : ''
+            opening ? 'opacity-0' : ''
           }`}
         >
           학생은 선생님이 보내 준 나만의 링크로 들어와 주세요.
