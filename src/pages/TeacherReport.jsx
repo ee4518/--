@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Printer } from 'lucide-react';
 import BackButton from '../components/BackButton.jsx';
 import TeacherHeader from '../components/TeacherHeader.jsx';
-import { getClassName, listEntriesInRange, listStudents } from '../data/store.js';
+import { listEntriesInRange, listStudents } from '../data/store.js';
+import { APP_TITLE } from '../lib/appInfo.js';
 import {
   endOfMonthKey,
   formatKoreanDate,
@@ -194,7 +195,7 @@ export default function TeacherReport({ onLogout }) {
       {validRange && (
         <>
           <header className="report-title text-center">
-            <h2 className="text-2xl">{getClassName()} 칭찬 다이어리</h2>
+            <h2 className="text-2xl">{APP_TITLE}</h2>
             <p className="text-sm text-stone-700">{periodText}</p>
           </header>
           {shown.length === 0 ? (
