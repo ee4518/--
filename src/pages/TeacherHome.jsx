@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarRange, ClipboardCopy, LogOut, Settings, UserPlus } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import Modal from '../components/Modal.jsx';
+import OpenBook from '../components/OpenBook.jsx';
 import RosterModal from '../components/RosterModal.jsx';
 import StudentCard from '../components/StudentCard.jsx';
 import StudentEditModal from '../components/StudentEditModal.jsx';
@@ -12,7 +13,6 @@ import { copyText } from '../lib/clipboard.js';
 import { formatKoreanDate } from '../lib/date.js';
 import { formatAllLinks, studentUrl } from '../lib/links.js';
 import { navigate, paths } from '../lib/router.js';
-import { useBookScale } from '../lib/useBookScale.js';
 import { useToday } from '../lib/useToday.js';
 
 const FILTER_KEY = 'praise_diary_teacher_filter';
@@ -55,7 +55,6 @@ export default function TeacherHome({ onLogout }) {
   const [filter, setFilter] = useState(() => sessionStorage.getItem(FILTER_KEY) ?? 'all');
   const [modal, setModal] = useState(null);
   const [toast, showToast] = useToast();
-  const bookScale = useBookScale();
   const closeModal = () => setModal(null);
 
   const chooseFilter = (next) => {
@@ -114,117 +113,111 @@ export default function TeacherHome({ onLogout }) {
   );
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-3 md:p-4">
-      <div
-        className="open-book w-full max-w-xl md:w-auto md:max-w-none"
-        style={bookScale ? { zoom: bookScale } : undefined}
-      >
-        <div className="inner-sheet sheet-paper page-left">
-          <div className="page-content">
-            <h1 className="text-3xl">{APP_TITLE}</h1>
+    <OpenBook
+      left={
+        <>
+          <h1 className="text-3xl">{APP_TITLE}</h1>
 
-            <section aria-label="오늘 현황" className="card space-y-2 p-3">
-              <p className="text-sm">
-                오늘 <time dateTime={today}>{today}</time>
-                <span className="text-stone-600"> · {formatKoreanDate(today)}</span>
-              </p>
-              <dl className="grid grid-cols-3 gap-2">
-                {summary.map(([label, value], index) => (
-                  <div
-                    key={label}
-                    className={`flex flex-col items-center justify-between rounded-2xl p-2 text-center ${SUMMARY_COLORS[index]}`}
-                  >
-                    <dt className="text-xs font-medium">{label}</dt>
-                    <dd className="font-display text-2xl">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <div role="group" aria-label="학생 필터" className="flex flex-wrap gap-2">
-              {FILTERS.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={filter === id}
-                  onClick={() => chooseFilter(id)}
-                  className={`btn ${filter === id ? 'btn-primary' : 'btn-secondary'}`}
-                >
-                  {label}
-                  <span className="rounded-full bg-white/80 px-2 text-xs">
-                    {id === 'all' ? students.length : pending.length}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {slots.length === 0 ? (
-              <p className="card py-10 text-center text-stone-600">
-                {students.length === 0
-                  ? '등록된 학생이 없어요. [명단 일괄 등록]으로 시작해 주세요.'
-                  : '🎉 오늘은 모든 학생에게 칭찬을 적었어요!'}
-              </p>
-            ) : (
-              cardList(slots.slice(0, LEFT_PAGE_SLOTS))
-            )}
-          </div>
-        </div>
-
-        <div className="inner-sheet sheet-paper page-right">
-          <div className="page-content">
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => navigate(paths.teacherReport)}
-                className="btn btn-secondary"
-              >
-                <CalendarRange className="size-4" aria-hidden="true" />
-                기간별 모아 보기
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(paths.teacherSettings)}
-                className="btn btn-secondary"
-              >
-                <Settings className="size-4" aria-hidden="true" />
-                설정
-              </button>
-              <button type="button" onClick={onLogout} className="btn btn-secondary">
-                <LogOut className="size-4" aria-hidden="true" />
-                로그아웃
-              </button>
-            </div>
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setModal({ type: 'roster' })}
-                className="btn btn-secondary"
-              >
-                <UserPlus className="size-4" aria-hidden="true" />
-                명단 일괄 등록
-              </button>
-              <button
-                type="button"
-                disabled={students.length === 0}
-                onClick={() =>
-                  copy(formatAllLinks(students), `${students.length}명의 링크를 복사했어요.`)
-                }
-                className="btn btn-secondary"
-              >
-                <ClipboardCopy className="size-4" aria-hidden="true" />
-                전체 링크 일괄 복사
-              </button>
-            </div>
-
-            {cardList(slots.slice(LEFT_PAGE_SLOTS))}
-
-            <p className="mt-auto text-xs text-stone-600">
-              지금은 시험판이라 학생 링크는 이 기기의 같은 브라우저에서만 열려요.
+          <section aria-label="오늘 현황" className="card space-y-2 p-3">
+            <p className="text-sm">
+              오늘 <time dateTime={today}>{today}</time>
+              <span className="text-stone-600"> · {formatKoreanDate(today)}</span>
             </p>
-          </div>
-        </div>
-      </div>
+            <dl className="grid grid-cols-3 gap-2">
+              {summary.map(([label, value], index) => (
+                <div
+                  key={label}
+                  className={`flex flex-col items-center justify-between rounded-2xl p-2 text-center ${SUMMARY_COLORS[index]}`}
+                >
+                  <dt className="text-xs font-medium">{label}</dt>
+                  <dd className="font-display text-2xl">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
+          <div role="group" aria-label="학생 필터" className="flex flex-wrap gap-2">
+            {FILTERS.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={filter === id}
+                onClick={() => chooseFilter(id)}
+                className={`btn ${filter === id ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                {label}
+                <span className="rounded-full bg-white/80 px-2 text-xs">
+                  {id === 'all' ? students.length : pending.length}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {slots.length === 0 ? (
+            <p className="card py-10 text-center text-stone-600">
+              {students.length === 0
+                ? '등록된 학생이 없어요. [명단 일괄 등록]으로 시작해 주세요.'
+                : '🎉 오늘은 모든 학생에게 칭찬을 적었어요!'}
+            </p>
+          ) : (
+            cardList(slots.slice(0, LEFT_PAGE_SLOTS))
+          )}
+        </>
+      }
+      right={
+        <>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(paths.teacherReport)}
+              className="btn btn-secondary"
+            >
+              <CalendarRange className="size-4" aria-hidden="true" />
+              기간별 모아 보기
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(paths.teacherSettings)}
+              className="btn btn-secondary"
+            >
+              <Settings className="size-4" aria-hidden="true" />
+              설정
+            </button>
+            <button type="button" onClick={onLogout} className="btn btn-secondary">
+              <LogOut className="size-4" aria-hidden="true" />
+              로그아웃
+            </button>
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setModal({ type: 'roster' })}
+              className="btn btn-secondary"
+            >
+              <UserPlus className="size-4" aria-hidden="true" />
+              명단 일괄 등록
+            </button>
+            <button
+              type="button"
+              disabled={students.length === 0}
+              onClick={() =>
+                copy(formatAllLinks(students), `${students.length}명의 링크를 복사했어요.`)
+              }
+              className="btn btn-secondary"
+            >
+              <ClipboardCopy className="size-4" aria-hidden="true" />
+              전체 링크 일괄 복사
+            </button>
+          </div>
+
+          {cardList(slots.slice(LEFT_PAGE_SLOTS))}
+
+          <p className="mt-auto text-xs text-stone-600">
+            지금은 시험판이라 학생 링크는 이 기기의 같은 브라우저에서만 열려요.
+          </p>
+        </>
+      }
+    >
       {modal?.type === 'roster' && (
         <RosterModal
           onClose={closeModal}
@@ -285,6 +278,6 @@ export default function TeacherHome({ onLogout }) {
       )}
 
       <Toast message={toast} />
-    </main>
+    </OpenBook>
   );
 }

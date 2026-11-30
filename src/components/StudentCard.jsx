@@ -1,5 +1,6 @@
 import { BookOpen, Check, Eye, Link, Minus, Pencil, Trash2 } from 'lucide-react';
 import { studentUrl } from '../lib/links.js';
+import { capturePages } from '../lib/pageTurn.js';
 import { navigate, paths } from '../lib/router.js';
 
 function StatusBadge({ done, label, shortLabel, doneClassName }) {
@@ -79,7 +80,10 @@ export default function StudentCard({
 
       <button
         type="button"
-        onClick={() => navigate(paths.teacherDiary(student.id))}
+        onClick={() => {
+          capturePages();
+          navigate(paths.teacherDiary(student.id));
+        }}
         aria-label={`${who} 다이어리 열기`}
         className="btn btn-primary btn-small py-1"
       >

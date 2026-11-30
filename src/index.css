@@ -313,6 +313,7 @@
   /* ─── 속지: 표지를 연 책과 선생님 홈 ─── */
   /* 두 페이지는 각각 표지와 같은 3:4 비율(600×800)이고, 화면에는 통째로 확대·축소해 맞춘다. */
   .open-book {
+    position: relative;
     display: grid;
     gap: 0.25rem;
     padding: 8px;
@@ -406,6 +407,63 @@
     }
   }
 
+  /* ─── 책장 한 장 넘기기: 학생 다이어리 열기 ─── */
+  /* 넘기는 동안 새 화면은 이미 아래에 있으므로 서서히 나타내지 않는다 */
+  .open-book.turned-in .page-content {
+    animation: none;
+  }
+  .turn-overlay {
+    position: absolute;
+    inset: 8px;
+    z-index: 5;
+    pointer-events: none;
+    perspective: 2200px;
+    /* 다 넘긴 뒤(75%) 빈 뒷면이 걷히며 새 왼쪽 페이지가 드러난다 */
+    animation: turn-done 1.2s linear both;
+  }
+  .turn-old-left {
+    position: absolute;
+    inset: 0 50% 0 0;
+    animation: turn-hide 0.9s steps(1, end) forwards;
+  }
+  .turn-sheet {
+    position: absolute;
+    inset: 0 0 0 50%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    animation: turn-sheet 0.9s ease-in-out forwards;
+  }
+  .turn-overlay .turn-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+  .turn-overlay .turn-back {
+    transform: rotateY(180deg);
+  }
+  .turn-snapshot * {
+    animation: none !important;
+  }
+  @keyframes turn-sheet {
+    to {
+      transform: rotateY(-180deg);
+    }
+  }
+  @keyframes turn-hide {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes turn-done {
+    0%,
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
   /* 학생 다이어리를 펼칠 때 */
   .book-in {
     animation: book-in 0.6s ease-out both;
@@ -417,7 +475,7 @@
     }
   }
 
-  /* 표지 넘김은 선생님 모드의 핵심 연출이라 '동작 줄이기' 설정에서도 보여준다. */
+  /* 표지와 책장 넘김은 선생님 모드의 핵심 연출이라 '동작 줄이기' 설정에서도 보여준다. */
   @media (prefers-reduced-motion: reduce) {
     .book-in,
     .page-content {
